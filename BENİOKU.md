@@ -19,7 +19,6 @@ Program Python denen bir dille yazıldı, o yüzden önce bilgisayarına Python 
 4. **ÇOK ÖNEMLİ:** Kurulum ekranının en altında **"Add python.exe to PATH"** diye bir kutucuk var. **Mutlaka işaretle (tik at).** Bunu atlarsan program çalışmaz.
 5. **"Install Now"** butonuna bas, kurulumun bitmesini bekle.
 6. Kurulum bitince **"Close"** de.
-7. **ÖNEMLİ:** Kurulumdan sonra bilgisayarını **yeniden başlat**. Bunu atlarsan `run.bat` dosyasına çift tıkladığında hiçbir şey açılmayabilir (arka planda "Python bulunamadı" hatası olur ama görmezsin). Yeniden başlatmak bu sorunu çözer.
 
 ---
 
@@ -35,7 +34,7 @@ Program Python denen bir dille yazıldı, o yüzden önce bilgisayarına Python 
 
 1. **lol-auto-lobby** klasörünün içine gir.
 2. Klasörün içinde boş bir yere **Shift tuşuna basılı tutarak sağ tıkla**.
-3. Açılan menüden **"PowerShell penceresini burada aç"** veya **"Open PowerShell window here"** seçeneğine tıkla. (Bazı bilgisayarlarda "Komut penceresini burada aç" / "Open Command window here" yazabilir, o da olur.)
+3. Açılan menüden **"PowerShell penceresini burada aç"** veya **"Open PowerShell window here"** seçeneğine tıkla. (Bazı bilgisayarlarda "Komut penceresini burada aç" / "Open Command window here" yazabilir, o da olur. **Not:** Eğer bilgisayarında WSL/Ubuntu gibi bir Linux ortamı da kuruluysa, o değil, normal Windows PowerShell/Komut İstemi açıldığından emin ol.)
 4. Açılan siyah/mavi pencereye şunu yaz ve Enter'a bas:
 
    ```
@@ -105,7 +104,7 @@ Bir özelliği geçici olarak kapatmak istersen (örneğin sadece kabul etsin, b
 ## Sorun Yaşarsan
 
 - **"Client bulunamadı" / hiçbir şey olmuyor:** League of Legends istemcisinin (client) açık olduğundan emin ol.
-- **run.bat'a çift tıklıyorum, hiçbir şey açılmıyor (ikon çıkmıyor):** Büyük ihtimalle Python'u kurduktan sonra bilgisayarını yeniden başlatmadın. Bilgisayarı yeniden başlat ve tekrar dene. (Yeni sürümde bu durumda artık ekranda kırmızı bir uyarı penceresi de açılıp sana ne yapman gerektiğini söyler.)
+- **run.bat'a çift tıklıyorum, hiçbir şey açılmıyor (ikon çıkmıyor):** 3. Adım'daki `pip install -r requirements.txt` komutunu **Windows** tarafında (PowerShell veya Komut İstemi) çalıştırdığından emin ol — WSL/Ubuntu gibi bir Linux ortamında çalıştırırsan Windows'taki Python bu paketleri göremez ve program açılmaz.
 - **Ban/pick çalışmıyor:** İkona sağ tıkla, en üstteki **"Status"** yazısına bak, orada neden çalışmadığı yazar (örneğin "şampiyon adı tanınmadı" gibi).
 - **Daha detaylı bilgi lazım:** İkona sağ tıkla, **"Open log file"** de, açılan `worker.log` dosyasının içeriğini kopyalayıp bana gönder, sorunu bulayım.
 
