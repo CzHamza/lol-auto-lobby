@@ -47,28 +47,22 @@ Program Python denen bir dille yazıldı, o yüzden önce bilgisayarına Python 
 
 ---
 
-## 4. Adım: Hangi Şampiyonları Ban/Pick Edeceğini Ayarla
+## 4. Adım: Programı Aç ve Ayarları Yap
 
-1. **lol-auto-lobby** klasörünün içindeki **run.bat** dosyasına **çift tıkla**. Program görev çubuğunun sağ altında (saat'in yanında, gizli ikonlar arasında olabilir) küçük yeşil bir ikon olarak belirir.
-2. O ikona **sağ tıkla**.
-3. Açılan menüden **"Edit champions..."** seçeneğine tıkla.
-4. Açılan pencerede iki kutu göreceksin:
-   - **Üstteki kutu (Ban priority):** Hangi şampiyonu banlamak istediğini yaz. Her satıra bir şampiyon adı. En üstteki en öncelikli olur — yani üstteki şampiyon banlıysa veya alınmışsa, bir alttakine geçer.
-   - **Alttaki kutu (Pick priority):** Hangi şampiyonu oynamak istediğini aynı şekilde yaz.
+1. **lol-auto-lobby** klasörünün içindeki **run.bat** dosyasına **çift tıkla**.
+2. Program açılınca tarayıcın (Chrome/Edge vb.) otomatik olarak bir kontrol paneli açar. Açılmazsa tarayıcına şu adresi yaz: **http://127.0.0.1:7331**
+3. Ayrıca görev çubuğunun sağ altında (saatin yanında, gizli ikonlar arasında olabilir) küçük bir ikon belirir — panele tekrar ulaşmak veya programı kapatmak için ona sağ tıklayabilirsin.
 
-   Örnek:
-   ```
-   Katarina
-   Yasuo
-   Zed
-   ```
+Kontrol panelinde şunları göreceksin:
 
-   Bu örnekte program önce Katarina'yı banlamaya çalışır, o banlıysa Yasuo'ya, o da alınmışsa Zed'e geçer.
+- **Automation (Otomasyon):** Üç anahtar var — Auto accept (otomatik kabul), Auto ban (otomatik ban), Auto pick (otomatik seçim). İstemediğini kapatabilirsin.
+- **Timing (Zamanlama):** Program, yakalanma riskini azaltmak için işlemleri anında değil, belirlediğin süre aralığında **rastgele bir anda** yapar. Örneğin "ban 2–6 saniye" dersen, ban sıran gelince 2 ile 6 saniye arasında rastgele bir anda banlar (insan gibi görünsün diye). Bu süreleri buradan ayarlarsın. (Program her zaman oyun süresi dolmadan işlemi yapacak şekilde kendini ayarlar, yani geç kalıp ban/pick'i kaçırmaz.)
+- **Ban priority / Pick priority (Ban ve Seçim Önceliği):** "+ Add champion" butonuna bas, açılan pencerede şampiyon ara ve tıkla — listeye eklenir. En üstteki en yüksek öncelikli olur; o şampiyon banlıysa/alınmışsa program bir alttakine geçer. Şampiyonları sürükleyerek veya ok tuşlarıyla sıralayabilir, çarpı (×) ile silebilirsin.
+- **Different lists per role (Role göre farklı listeler):** Bu anahtarı açarsan her mevki (Top/Jungle/Mid/Bot/Support) için ayrı ban/pick listesi tutabilirsin. Oyunda hangi mevki sana atanırsa program o mevkinin listesini kullanır; o mevkinin listesi boşsa (ya da mevki atanmadıysa) **Default** listesine döner. Oyunda atandığın mevki, sekmelerde canlı olarak işaretlenir.
 
-   **Pick listesine sadece SAHİP OLDUĞUN şampiyonları yaz.** Program şampiyonu satın alıp almadığını kontrol etmiyor, sahip olmadığın bir şampiyonu yazarsan oyun kilitlemeyi reddeder.
+**Not:** Pick (seçim) listesine sadece **sahip olduğun** şampiyonları ekle. Program sahiplik kontrolü yapmıyor; sahip olmadığın bir şampiyonu koyarsan oyun onu kilitlemeyi reddeder.
 
-5. Yazım hatası yaparsan (örneğin "Katrina" yazarsan) program sana "bunu mu demek istedin?" diye önerir, kaydetmeden önce uyarır.
-6. **"Save"** butonuna bas.
+Yaptığın her değişiklik **otomatik kaydedilir** (ayrıca "Save" butonuna basmana gerek yok).
 
 ---
 
@@ -76,28 +70,23 @@ Program Python denen bir dille yazıldı, o yüzden önce bilgisayarına Python 
 
 1. **run.bat** dosyasına çift tıklayarak programı başlat (her bilgisayarı açtığında bunu tekrar yapman gerekir — otomatik başlamaz).
 2. League of Legends'ı aç, sıraya gir.
-3. Maç bulunduğunda program otomatik kabul eder.
+3. Maç bulunduğunda program (belirlediğin gecikmeyle) otomatik kabul eder.
 4. Ban/pick sırası geldiğinde otomatik banlar/seçer.
-5. Programı kapatmak istersen sağ alttaki ikona sağ tıkla, **"Quit"** de.
+5. Kontrol panelinin altındaki **"Quit app"** butonuyla ya da görev çubuğu ikonuna sağ tıklayıp **"Quit"** diyerek programı kapatabilirsin.
+
+Panelin sağ üstünde programın o an ne yaptığını (bağlandı mı, hangi aşamada, ne banladı vb.) canlı olarak görebilirsin.
 
 ---
 
-## Görev Çubuğu Menüsü Ne İşe Yarar?
+## Görev Çubuğu İkonu
 
-İkona sağ tıklayınca gördüğün seçenekler:
+Ayarların çoğu artık tarayıcıdaki kontrol panelinde. Görev çubuğundaki ikona sağ tıklayınca sadece şunlar var:
 
 | Seçenek | Ne yapar |
 |---|---|
-| **Status: ...** | Şu an ne yaptığını gösterir (bağlandı, kabul etti, banladı vs.) |
-| **Auto Accept** | Otomatik kabul etmeyi açar/kapatır |
-| **Auto Ban** | Otomatik ban etmeyi açar/kapatır |
-| **Auto Pick** | Otomatik pick etmeyi açar/kapatır |
-| **Edit champions...** | Ban/pick listelerini değiştirir (4. Adım) |
-| **Reload champion list** | Şampiyon listesini yeniden yükler |
-| **Open log file** | Bir sorun olursa teknik kayıt dosyasını açar |
-| **Quit** | Programı kapatır |
-
-Bir özelliği geçici olarak kapatmak istersen (örneğin sadece kabul etsin, ban etmesin), ilgili seçeneğe tıklaman yeterli, tekrar tıklayınca geri açılır.
+| **Open dashboard** | Kontrol panelini tarayıcıda tekrar açar |
+| **Status: ...** | Programın o an ne yaptığını gösterir |
+| **Quit** | Programı tamamen kapatır |
 
 ---
 
@@ -105,8 +94,8 @@ Bir özelliği geçici olarak kapatmak istersen (örneğin sadece kabul etsin, b
 
 - **"Client bulunamadı" / hiçbir şey olmuyor:** League of Legends istemcisinin (client) açık olduğundan emin ol.
 - **run.bat'a çift tıklıyorum, hiçbir şey açılmıyor (ikon çıkmıyor):** 3. Adım'daki `pip install -r requirements.txt` komutunu **Windows** tarafında (PowerShell veya Komut İstemi) çalıştırdığından emin ol — WSL/Ubuntu gibi bir Linux ortamında çalıştırırsan Windows'taki Python bu paketleri göremez ve program açılmaz.
-- **Ban/pick çalışmıyor:** İkona sağ tıkla, en üstteki **"Status"** yazısına bak, orada neden çalışmadığı yazar (örneğin "şampiyon adı tanınmadı" gibi).
-- **Daha detaylı bilgi lazım:** İkona sağ tıkla, **"Open log file"** de, açılan `worker.log` dosyasının içeriğini kopyalayıp bana gönder, sorunu bulayım.
+- **Ban/pick çalışmıyor:** Kontrol panelinin sağ üstündeki canlı duruma bak — orada neden çalışmadığı yazar (örneğin "şampiyon adı tanınmadı" gibi).
+- **Daha detaylı bilgi lazım:** `%USERPROFILE%\.lol-auto-lobby\worker.log` dosyasını aç, içeriğini kopyalayıp bana gönder, sorunu bulayım.
 
 ---
 

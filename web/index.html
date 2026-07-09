@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoL Auto Lobby</title>
+<style>
+  :root{
+    --bg:#010a13; --bg2:#0a1420; --panel:#0a1a28; --panel2:#071019;
+    --gold:#c8aa6e; --gold-dim:#785a28; --gold-bright:#f0e6d2;
+    --teal:#0ac8b9; --teal-dim:#093e46;
+    --text:#cdbe91; --muted:#7a7461;
+    --red:#e84057; --red-dim:#5c1f28;
+    --cut:11px;
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:
+      radial-gradient(1200px 700px at 50% -10%, #0a2432 0%, var(--bg) 60%) fixed;
+      color:var(--text);
+      font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+      -webkit-font-smoothing:antialiased;}
+  a{color:var(--teal);}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;
+    gap:20px;padding-bottom:14px;border-bottom:1px solid var(--gold-dim);position:relative;}
+  header::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;
+    width:120px;background:linear-gradient(90deg,var(--gold),transparent);}
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);}
+  .brand h1{margin:0;font-size:26px;letter-spacing:.12em;text-transform:uppercase;
+    font-weight:700;color:var(--gold-bright);text-shadow:0 0 18px rgba(200,170,110,.25);}
+  .brand h1 .accent{color:var(--gold);}
+  .statusbox{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;min-width:230px;}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;padding:5px 12px;border:1px solid var(--gold-dim);color:var(--muted);
+    clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:.3s;}
+  .pill.on{color:var(--teal);border-color:var(--teal-dim);}
+  .pill.on .dot{background:var(--teal);box-shadow:0 0 10px var(--teal);}
+  .phase{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);}
+  .live{font-size:13px;color:var(--text);max-width:320px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .panel{background:var(--gold-dim);padding:1px;
+    clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+  .panel-in{background:linear-gradient(180deg,var(--panel),var(--panel2));padding:18px 18px 20px;
+    clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+  .panel h2{margin:0 0 14px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;display:flex;align-items:center;gap:10px;}
+  .panel h2::before{content:"";width:14px;height:2px;background:var(--gold);}
+
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0;
+    border-bottom:1px solid rgba(120,90,40,.25);}
+  .toggle:last-child{border-bottom:0;}
+  .toggle .label{display:flex;flex-direction:column;gap:3px;}
+  .toggle .label .t{font-size:14px;color:var(--gold-bright);letter-spacing:.04em;}
+  .toggle .label .s{font-size:12px;color:var(--muted);}
+  .sw{--w:48px;position:relative;width:var(--w);height:24px;flex:0 0 auto;
+    border:1px solid var(--gold-dim);background:#04121b;cursor:pointer;transition:.25s;
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);}
+  .sw .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--muted);transition:.25s;
+    clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);}
+  .sw.on{border-color:var(--teal);background:#052b2f;}
+  .sw.on .knob{left:calc(100% - 20px);background:var(--teal);box-shadow:0 0 10px var(--teal);}
+
+  .delayrow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;
+    padding:10px 0;border-bottom:1px solid rgba(120,90,40,.25);}
+  .delayrow:last-child{border-bottom:0;}
+  .delayrow .name{font-size:13px;color:var(--gold-bright);letter-spacing:.04em;}
+  .delayrow .window{font-size:11px;color:var(--muted);grid-column:1;}
+  .num{width:64px;background:#04121b;border:1px solid var(--gold-dim);color:var(--gold-bright);
+    font-size:13px;padding:6px 8px;text-align:center;font-family:inherit;}
+  .num:focus{outline:none;border-color:var(--teal);}
+  .numlabel{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;}
+
+  /* lists section */
+  .lists{margin-top:26px;}
+  .lists-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;
+    padding-bottom:12px;border-bottom:1px solid var(--gold-dim);}
+  .lists-head h2{margin:0;font-size:15px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold-bright);font-weight:700;}
+  .perrole{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);
+    letter-spacing:.04em;}
+  .roletabs{display:flex;gap:4px;flex-wrap:wrap;}
+  .roletabs.hidden{display:none;}
+  .roletab{position:relative;padding:7px 13px;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;background:#04121b;border:1px solid var(--gold-dim);color:var(--muted);
+    cursor:pointer;font-family:inherit;transition:.15s;
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);}
+  .roletab:hover{color:var(--gold-bright);border-color:var(--gold);}
+  .roletab.active{color:var(--bg);background:var(--gold);border-color:var(--gold);font-weight:700;}
+  .roletab.assigned::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;
+    border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);}
+  .assigned-hint{margin-left:auto;font-size:12px;color:var(--teal);letter-spacing:.04em;}
+
+  .list{display:flex;flex-direction:column;gap:6px;min-height:20px;}
+  .row{display:flex;align-items:center;gap:11px;padding:7px 9px;background:#04121b;
+    border:1px solid rgba(120,90,40,.35);cursor:grab;}
+  .row.drag{opacity:.4;}
+  .row .idx{font-size:11px;color:var(--muted);width:16px;text-align:center;}
+  .row .ava{width:34px;height:34px;flex:0 0 auto;position:relative;display:grid;place-items:center;
+    background:#0a1a28;border:1px solid var(--gold-dim);overflow:hidden;color:var(--gold);
+    font-size:13px;font-weight:700;}
+  .row .ava img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+  .row .cname{flex:1;font-size:14px;color:var(--gold-bright);letter-spacing:.02em;}
+  .row.miss .cname{color:var(--red);}
+  .row.miss .cname::after{content:" \00b7 not found";color:var(--muted);font-size:11px;}
+  .row .ctrl{display:flex;gap:4px;}
+  .iconbtn{width:26px;height:26px;display:grid;place-items:center;cursor:pointer;background:transparent;
+    border:1px solid var(--gold-dim);color:var(--muted);font-size:13px;line-height:1;transition:.15s;font-family:inherit;}
+  .iconbtn:hover{color:var(--gold-bright);border-color:var(--gold);}
+  .iconbtn.rm:hover{color:var(--red);border-color:var(--red);}
+  .empty{font-size:12px;color:var(--muted);padding:10px 4px;font-style:italic;}
+  .empty .fb{color:var(--gold);font-style:normal;}
+  .addbtn{margin-top:10px;width:100%;padding:9px;background:transparent;border:1px dashed var(--gold-dim);
+    color:var(--gold);cursor:pointer;letter-spacing:.14em;text-transform:uppercase;font-size:11px;
+    font-family:inherit;transition:.15s;}
+  .addbtn:hover{border-color:var(--gold);color:var(--gold-bright);background:rgba(200,170,110,.06);}
+  .banlist h2::before{background:var(--red);}
+  .banlist h2{color:var(--red);}
+
+  footer{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;font-size:12px;color:var(--muted);}
+  .quit{background:transparent;border:1px solid var(--red-dim);color:var(--red);padding:9px 18px;
+    letter-spacing:.16em;text-transform:uppercase;font-size:11px;cursor:pointer;font-family:inherit;transition:.15s;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);}
+  .quit:hover{background:var(--red);color:#fff;border-color:var(--red);}
+  .note{max-width:640px;line-height:1.5;border-left:2px solid var(--gold-dim);padding-left:10px;}
+  .saved{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);opacity:0;transition:.3s;}
+  .saved.show{opacity:1;}
+
+  .overlay{position:fixed;inset:0;background:rgba(1,10,19,.82);display:none;align-items:flex-start;
+    justify-content:center;padding:60px 20px;z-index:20;backdrop-filter:blur(2px);}
+  .overlay.show{display:flex;}
+  .picker{width:100%;max-width:640px;background:var(--gold-dim);padding:1px;
+    clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+  .picker-in{background:var(--panel);padding:18px;
+    clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+  .picker-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .search{flex:1;background:#04121b;border:1px solid var(--gold-dim);color:var(--gold-bright);
+    padding:10px 12px;font-size:14px;font-family:inherit;}
+  .search:focus{outline:none;border-color:var(--teal);}
+  .picker h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+  .champgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;
+    max-height:52vh;overflow:auto;padding-right:4px;margin-top:12px;}
+  .champ{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;cursor:pointer;
+    border:1px solid transparent;background:#04121b;transition:.12s;}
+  .champ:hover{border-color:var(--gold);background:rgba(200,170,110,.08);}
+  .champ .ava{width:44px;height:44px;}
+  .champ .cn{font-size:11px;color:var(--text);text-align:center;line-height:1.1;}
+  .champ.dis{opacity:.35;pointer-events:none;}
+  .champgrid::-webkit-scrollbar,.champgrid::-webkit-scrollbar-track{background:#04121b;width:8px;}
+  .champgrid::-webkit-scrollbar-thumb{background:var(--gold-dim);}
+  .disconnected{color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Summoner's Rift &middot; Lobby Automation</span>
+      <h1>LoL <span class="accent">Auto</span> Lobby</h1>
+    </div>
+    <div class="statusbox">
+      <span class="pill" id="connPill"><span class="dot"></span><span id="connText">Connecting</span></span>
+      <span class="phase" id="phaseText">&nbsp;</span>
+      <span class="live" id="liveText">Starting up&hellip;</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel"><div class="panel-in">
+      <h2>Automation</h2>
+      <div class="toggle">
+        <div class="label"><span class="t">Auto accept</span><span class="s">Accept every match that pops</span></div>
+        <div class="sw" id="sw_accept" data-key="enable_auto_accept"><div class="knob"></div></div>
+      </div>
+      <div class="toggle">
+        <div class="label"><span class="t">Auto ban</span><span class="s">Ban the first available from your list</span></div>
+        <div class="sw" id="sw_ban" data-key="enable_auto_ban"><div class="knob"></div></div>
+      </div>
+      <div class="toggle">
+        <div class="label"><span class="t">Auto pick</span><span class="s">Pick &amp; lock the first available from your list</span></div>
+        <div class="sw" id="sw_pick" data-key="enable_auto_pick"><div class="knob"></div></div>
+      </div>
+    </div></div>
+
+    <div class="panel"><div class="panel-in">
+      <h2>Timing</h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.5;">
+        Each action fires at a random moment inside its window instead of instantly,
+        so the timing looks human. Always capped to fire before the in-game timer ends.
+      </div>
+      <div class="delayrow"><span class="name">Accept</span>
+        <div><div class="numlabel">min</div><input class="num" type="number" min="0" step="0.5" data-key="accept_delay_min"></div>
+        <div><div class="numlabel">max</div><input class="num" type="number" min="0" step="0.5" data-key="accept_delay_max"></div>
+        <span class="window" id="win_accept"></span></div>
+      <div class="delayrow"><span class="name">Ban</span>
+        <div><div class="numlabel">min</div><input class="num" type="number" min="0" step="0.5" data-key="ban_delay_min"></div>
+        <div><div class="numlabel">max</div><input class="num" type="number" min="0" step="0.5" data-key="ban_delay_max"></div>
+        <span class="window" id="win_ban"></span></div>
+      <div class="delayrow"><span class="name">Pick</span>
+        <div><div class="numlabel">min</div><input class="num" type="number" min="0" step="0.5" data-key="pick_delay_min"></div>
+        <div><div class="numlabel">max</div><input class="num" type="number" min="0" step="0.5" data-key="pick_delay_max"></div>
+        <span class="window" id="win_pick"></span></div>
+    </div></div>
+  </div>
+
+  <!-- champion lists (role-aware) -->
+  <div class="lists">
+    <div class="lists-head">
+      <h2>Champion lists</h2>
+      <div class="perrole">
+        <span>Different lists per role</span>
+        <div class="sw" id="sw_perrole" data-key="position_lists_enabled"><div class="knob"></div></div>
+      </div>
+      <div class="roletabs hidden" id="roleTabs"></div>
+      <span class="assigned-hint" id="assignedHint"></span>
+    </div>
+
+    <div class="grid" style="margin-top:0;">
+      <div class="panel banlist"><div class="panel-in">
+        <h2 id="banHead">Ban priority</h2>
+        <div class="list" id="banList"></div>
+        <button class="addbtn" data-add="ban">+ Add champion to ban</button>
+      </div></div>
+      <div class="panel"><div class="panel-in">
+        <h2 id="pickHead">Pick priority</h2>
+        <div class="list" id="pickList"></div>
+        <button class="addbtn" data-add="pick">+ Add champion to pick</button>
+      </div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="note">
+      Top of each list is highest priority; if it's already taken, the next one is used.
+      Add only champions you own to your pick list. Automating the client is against Riot's
+      Terms of Service &mdash; randomized delays lower how mechanical it looks but don't remove that risk.
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span class="saved" id="savedTag">Saved</span>
+      <button class="quit" id="quitBtn">Quit app</button>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="picker"><div class="picker-in">
+    <div class="picker-top">
+      <input class="search" id="search" placeholder="Search champion&hellip;" autocomplete="off">
+      <button class="iconbtn" id="closePicker" style="width:34px;height:34px;">&times;</button>
+    </div>
+    <h3 id="pickerTitle">Add champion</h3>
+    <div class="champgrid" id="champGrid"></div>
+  </div></div>
+</div>
+
+<script>
+const ROLES = [
+  {key:"default", label:"Default"},
+  {key:"top", label:"Top"},
+  {key:"jungle", label:"Jungle"},
+  {key:"middle", label:"Mid"},
+  {key:"bottom", label:"Bot"},
+  {key:"utility", label:"Support"},
+];
+const POS_LABEL = {top:"Top",jungle:"Jungle",middle:"Mid",bottom:"Bot",utility:"Support"};
+
+const state = { config:null, champions:[], byNorm:new Map(),
+                role:"default", pickerKind:null, assigned:"" };
+const norm = s => (s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const $ = id => document.getElementById(id);
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error(path+" -> "+r.status);
+  return r.json();
+}
+
+/* The array currently being edited, for a given kind ("ban"/"pick") and the
+   selected role. Creates the slot lazily so edits persist. */
+function listArr(kind){
+  const c = state.config;
+  if(state.role==="default"){
+    if(!Array.isArray(c[kind+"_priority"])) c[kind+"_priority"]=[];
+    return c[kind+"_priority"];
+  }
+  const key = kind+"_priority_by_position";
+  if(!c[key] || typeof c[key]!=="object") c[key]={};
+  if(!Array.isArray(c[key][state.role])) c[key][state.role]=[];
+  return c[key][state.role];
+}
+function defaultLen(kind){ return (state.config[kind+"_priority"]||[]).length; }
+
+let saveTimer=null;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async ()=>{
+    try{
+      await api("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(state.config)});
+      const tag=$("savedTag"); tag.classList.add("show"); setTimeout(()=>tag.classList.remove("show"),1200);
+    }catch(e){ console.error(e); }
+  },400);
+}
+
+function avatarHTML(champ, name){
+  const initial=(name||"?").trim().charAt(0).toUpperCase();
+  if(champ) return `<div class="ava"><span>${initial}</span>`+
+    `<img src="${champ.icon}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
+  return `<div class="ava"><span>?</span></div>`;
+}
+
+/* ---------- toggles & delays ---------- */
+function renderToggles(){
+  [["sw_accept","enable_auto_accept"],["sw_ban","enable_auto_ban"],["sw_pick","enable_auto_pick"],
+   ["sw_perrole","position_lists_enabled"]].forEach(([id,key])=>{
+     $(id).classList.toggle("on", !!state.config[key]);
+   });
+}
+function renderDelays(){
+  document.querySelectorAll(".num").forEach(inp=>{
+    const k=inp.dataset.key; if(state.config[k]!=null) inp.value=state.config[k];
+  });
+  const w=(a,b)=>`waits ${(+state.config[a]).toFixed(1)}\u2013${(+state.config[b]).toFixed(1)}s`;
+  $("win_accept").textContent=w("accept_delay_min","accept_delay_max");
+  $("win_ban").textContent=w("ban_delay_min","ban_delay_max");
+  $("win_pick").textContent=w("pick_delay_min","pick_delay_max");
+}
+
+/* ---------- role tabs ---------- */
+function renderRoleTabs(){
+  const on=!!state.config.position_lists_enabled;
+  const tabs=$("roleTabs");
+  tabs.classList.toggle("hidden", !on);
+  if(!on){ state.role="default"; }
+  tabs.innerHTML="";
+  if(on){
+    ROLES.forEach(r=>{
+      const b=document.createElement("button");
+      b.className="roletab"+(state.role===r.key?" active":"")+(state.assigned===r.key?" assigned":"");
+      b.textContent=r.label;
+      b.addEventListener("click",()=>{ state.role=r.key; renderRoleTabs(); renderLists(); });
+      tabs.appendChild(b);
+    });
+  }
+  $("banHead").textContent = roleTitle("Ban");
+  $("pickHead").textContent = roleTitle("Pick");
+}
+function roleTitle(word){
+  if(!state.config.position_lists_enabled || state.role==="default") return word+" priority";
+  const label=(ROLES.find(r=>r.key===state.role)||{}).label||state.role;
+  return `${word} priority \u00b7 ${label}`;
+}
+
+/* ---------- lists ---------- */
+function renderList(kind){
+  const el = kind==="ban" ? $("banList") : $("pickList");
+  const arr = listArr(kind);
+  el.innerHTML="";
+  if(!arr.length){
+    const isRole = state.config.position_lists_enabled && state.role!=="default";
+    el.innerHTML = isRole
+      ? `<div class="empty">Empty \u2014 falls back to the <span class="fb">Default</span> list (${defaultLen(kind)} champ${defaultLen(kind)===1?"":"s"}).</div>`
+      : `<div class="empty">No champions yet \u2014 add one below.</div>`;
+    return;
+  }
+  arr.forEach((name,i)=>{
+    const champ=state.byNorm.get(norm(name));
+    const row=document.createElement("div");
+    row.className="row"+(champ?"":" miss"); row.draggable=true; row.dataset.index=i;
+    row.innerHTML=`<span class="idx">${i+1}</span>`+avatarHTML(champ,name)+
+      `<span class="cname">${champ?champ.name:name}</span>`+
+      `<span class="ctrl">`+
+      `<button class="iconbtn" data-move="up" ${i===0?"disabled":""}>&#9650;</button>`+
+      `<button class="iconbtn" data-move="down" ${i===arr.length-1?"disabled":""}>&#9660;</button>`+
+      `<button class="iconbtn rm" data-move="rm">&times;</button></span>`;
+    row.querySelectorAll("[data-move]").forEach(b=>{
+      b.addEventListener("click",e=>{
+        e.stopPropagation(); const m=b.dataset.move;
+        if(m==="rm") arr.splice(i,1);
+        else if(m==="up"&&i>0) [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+        else if(m==="down"&&i<arr.length-1) [arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+        renderList(kind); scheduleSave();
+      });
+    });
+    addDrag(row,kind);
+    el.appendChild(row);
+  });
+}
+function renderLists(){ renderList("ban"); renderList("pick"); }
+function renderAll(){ renderToggles(); renderDelays(); renderRoleTabs(); renderLists(); }
+
+/* ---------- drag reorder ---------- */
+let dragFrom=null, dragKind=null;
+function addDrag(row,kind){
+  row.addEventListener("dragstart",()=>{dragFrom=+row.dataset.index;dragKind=kind;row.classList.add("drag");});
+  row.addEventListener("dragend",()=>row.classList.remove("drag"));
+  row.addEventListener("dragover",e=>e.preventDefault());
+  row.addEventListener("drop",e=>{
+    e.preventDefault();
+    if(dragKind!==kind||dragFrom==null) return;
+    const to=+row.dataset.index, arr=listArr(kind);
+    const [m]=arr.splice(dragFrom,1); arr.splice(to,0,m);
+    dragFrom=null; renderList(kind); scheduleSave();
+  });
+}
+
+/* ---------- picker ---------- */
+function openPicker(kind){
+  state.pickerKind=kind;
+  const roleTxt = (state.config.position_lists_enabled && state.role!=="default")
+    ? " ("+((ROLES.find(r=>r.key===state.role)||{}).label)+")" : "";
+  $("pickerTitle").textContent = (kind==="ban"?"Add champion to ban":"Add champion to pick")+roleTxt;
+  $("search").value=""; renderGrid(""); $("overlay").classList.add("show"); $("search").focus();
+}
+function closePicker(){ $("overlay").classList.remove("show"); }
+function renderGrid(q){
+  const grid=$("champGrid"); grid.innerHTML="";
+  const nq=norm(q), chosen=new Set(listArr(state.pickerKind).map(norm));
+  const list=state.champions.filter(c=>!nq||norm(c.name).includes(nq)).slice(0,120);
+  if(!list.length){ grid.innerHTML=`<div class="empty">No champions match &ldquo;${q}&rdquo;.</div>`; return; }
+  list.forEach(c=>{
+    const already=chosen.has(norm(c.name));
+    const cell=document.createElement("div");
+    cell.className="champ"+(already?" dis":"");
+    cell.innerHTML=avatarHTML(c,c.name)+`<span class="cn">${c.name}</span>`;
+    cell.addEventListener("click",()=>{ listArr(state.pickerKind).push(c.name);
+      renderList(state.pickerKind); scheduleSave(); closePicker(); });
+    grid.appendChild(cell);
+  });
+}
+
+/* ---------- status ---------- */
+async function pollStatus(){
+  try{
+    const s=await api("/api/status");
+    const pill=$("connPill"), ct=$("connText");
+    if(s.connected){
+      pill.classList.add("on");
+      const tag=s.mode==="events"?" \u00b7 live":(s.mode==="polling"?" \u00b7 polling":"");
+      ct.textContent="Connected"+tag;
+    } else { pill.classList.remove("on"); ct.textContent="Waiting for client"; }
+    $("phaseText").textContent = s.phase ? s.phase : "\u00a0";
+    $("liveText").textContent = s.status || "";
+    $("liveText").classList.toggle("disconnected", !s.connected);
+
+    const pos=(s.position||"").toLowerCase();
+    if(pos!==state.assigned){ state.assigned=pos; renderRoleTabs(); }
+    $("assignedHint").textContent = POS_LABEL[pos] ? ("In game: "+POS_LABEL[pos]) : "";
+
+    if(!state.champions.length && s.champion_count) await loadChampions();
+  }catch(e){}
+}
+async function loadChampions(){
+  try{
+    state.champions=await api("/api/champions");
+    state.byNorm=new Map(state.champions.map(c=>[norm(c.name),c]));
+    renderLists();
+  }catch(e){ console.error(e); }
+}
+
+/* ---------- wire up ---------- */
+function bind(){
+  document.querySelectorAll(".sw").forEach(sw=>{
+    sw.addEventListener("click",()=>{
+      const k=sw.dataset.key; state.config[k]=!state.config[k];
+      sw.classList.toggle("on",state.config[k]);
+      if(k==="position_lists_enabled"){ renderRoleTabs(); renderLists(); }
+      scheduleSave();
+    });
+  });
+  document.querySelectorAll(".num").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      let v=parseFloat(inp.value); if(isNaN(v)||v<0) v=0;
+      state.config[inp.dataset.key]=v; renderDelays(); scheduleSave();
+    });
+  });
+  document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>openPicker(b.dataset.add)));
+  $("closePicker").addEventListener("click",closePicker);
+  $("overlay").addEventListener("click",e=>{ if(e.target===$("overlay")) closePicker(); });
+  $("search").addEventListener("input",e=>renderGrid(e.target.value));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePicker(); });
+  $("quitBtn").addEventListener("click",async ()=>{
+    if(!confirm("Stop the app? Auto accept/ban/pick will no longer run.")) return;
+    try{ await api("/api/quit",{method:"POST"}); }catch(e){}
+    document.body.innerHTML='<div class="wrap"><div class="panel"><div class="panel-in">'+
+      '<h2>Stopped</h2><p style="color:var(--muted)">The app has been closed. '+
+      'You can shut this tab. Run it again from run.bat when you need it.</p></div></div></div>';
+  });
+}
+
+(async function init(){
+  bind();
+  try{ state.config=await api("/api/config"); }catch(e){ state.config={}; }
+  renderAll();
+  await loadChampions();
+  await pollStatus();
+  setInterval(pollStatus,1500);
+})();
+</script>
+</body>
+</html>

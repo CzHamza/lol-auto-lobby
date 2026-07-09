@@ -51,6 +51,20 @@ class ChampionMap:
         matches = difflib.get_close_matches(_norm(name), self._id_by_norm, n=n)
         return [self._name_by_id[self._id_by_norm[m]] for m in matches]
 
+    def as_list(self):
+        """All champions as [{id, name, icon}], sorted by name, for the UI.
+
+        Icons come from CommunityDragon's 'latest' CDN keyed by numeric id,
+        so no game-version string is needed and it stays current on its own.
+        """
+        base = ("https://raw.communitydragon.org/latest/plugins/"
+                "rcp-be-lol-game-data/global/default/v1/champion-icons")
+        return [
+            {"id": cid, "name": name, "icon": f"{base}/{cid}.png"}
+            for cid, name in sorted(self._name_by_id.items(),
+                                    key=lambda kv: kv[1].lower())
+        ]
+
     # --- ingest sources -------------------------------------------------
     def ingest_ddragon(self, data):
         for champ in data["data"].values():
